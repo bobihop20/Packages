@@ -39,7 +39,7 @@ def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, samples=10000,
     
     if verbose:
         print(f"The estimated range is: {R_mean:.2f} ± {R_std:.2f}")
-
+    print("hej")
     return R_mean, R_std
     
     
