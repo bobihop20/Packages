@@ -3,7 +3,7 @@ def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
 
-def pdf_normal(x,sigma,mu):
+def pdf_normal(x: float,sigma: float,mu: float):
     """Calculates the PDF of a normal distribution"""
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
     return pdf
@@ -21,3 +21,22 @@ def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
 
 def lintolog(func):
     return np.log(func)
+
+def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, samples=10000, verbose=True):
+    rng=np.random.default_rng(seed)
+    
+    v_samples=rng.normal(loc=v, scale=sigma_v, size=n_samples)
+    theta_samples=rng.normal(loc=theta, scale=sigma_theta, size=n_samples)
+
+    R_Samples = []
+    for i in range(n_samples):
+        v_i=v_samples[i]
+        theta_i=theta_samples[i]
+        R_samples.append(v_i**2/g * np.sin(2 * theta_i))
+    
+    R_mean = np.mean(R_samples)
+    R_std = np.std(R_samples)
+
+    return R_mean, R_std
+    
+    
