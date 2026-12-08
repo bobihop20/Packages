@@ -22,7 +22,7 @@ def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
 def lintolog(func):
     return np.log(func)
 
-def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=10000, g=9.82 """m/s/s""", verbose=True):
+def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=10000, g=9.82, verbose=True):
     rng=np.random.default_rng(seed)
     
     v_samples=rng.normal(loc=v, scale=sigma_v, size=n_samples)
