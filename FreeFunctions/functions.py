@@ -1,5 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import inspect
+import math
 def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
@@ -8,6 +10,8 @@ def pdf_normal(x: float,sigma: float,mu: float):
     """Calculates the PDF of a normal distribution"""
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
     return pdf
+def poisson(k: int, lam: float) -> float:
+    return (lam ** k) * math.exp(-lam) / math.factorial(k)
 
 def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
     """Calculates the PDF of a log-normal distribution."""
@@ -46,3 +50,17 @@ def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=1000
     if verbose:
         print(f"The estimated range is: {R_mean:.2f} ± {R_std:.2f}")
     return R_mean, R_std
+
+
+def check_function_exists(func_name: str) -> bool:
+    obj = globals().get(func_name)
+    return inspect.isfunction(obj) and obj.__module__ == __name__
+
+
+def MonteCarlo(func_name: str, params: list[tuple], N: int = 10000):
+    if not check_function_exists(func_name):
+        raise ValueError(f"{func_name} is not defined in this file")
+    f = globals()[func_name]
+    samples = [np.random.normal(mu, sigma, N) for mu, sigma in params]
+    results = f(*samples)
+    return results.mean(), results.std()
