@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
