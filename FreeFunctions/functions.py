@@ -72,5 +72,5 @@ def MonteCarlo(func_name: str, params: list[tuple], N: int = 10000, seed=None):
         else:
             mu, sigma = p
             samples.append(rng.normal(mu, sigma, N))
-    results = f(*samples)
+    results = np.vectorize(f)(*samples)
     return results.mean(), results.std()
