@@ -22,13 +22,13 @@ def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
 def lintolog(func):
     return np.log(func)
 
-def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, samples=10000, verbose=True):
+def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=10000, g=9.82 """m/s/s"""verbose=True):
     rng=np.random.default_rng(seed)
     
     v_samples=rng.normal(loc=v, scale=sigma_v, size=n_samples)
     theta_samples=rng.normal(loc=theta, scale=sigma_theta, size=n_samples)
 
-    R_Samples = []
+    R_samples = []
     for i in range(n_samples):
         v_i=v_samples[i]
         theta_i=theta_samples[i]
@@ -39,7 +39,6 @@ def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, samples=10000,
     
     if verbose:
         print(f"The estimated range is: {R_mean:.2f} ± {R_std:.2f}")
-    print("hej")
     return R_mean, R_std
     
     
