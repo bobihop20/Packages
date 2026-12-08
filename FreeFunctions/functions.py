@@ -33,10 +33,11 @@ def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=1000
         v_i=v_samples[i]
         theta_i=theta_samples[i]
         R_samples.append(v_i**2/g * np.sin(2 * theta_i))
-    
+    plt.bar(v_samples)
+    plt.bar(theta_samples)
     R_mean = np.mean(R_samples)
     R_std = np.std(R_samples)
-    
+    plt.show()
     if verbose:
         print(f"The estimated range is: {R_mean:.2f} ± {R_std:.2f}")
     return R_mean, R_std
