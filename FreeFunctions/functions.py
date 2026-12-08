@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import inspect
 import math
+from scipy.special import gammaln
 def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
@@ -10,8 +11,9 @@ def pdf_normal(x: float,sigma: float,mu: float):
     """Calculates the PDF of a normal distribution"""
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
     return pdf
-def poisson(k: int, lam: float) -> float:
-    return (lam ** k) * math.exp(-lam) / math.factorial(k)
+def poisson(k, lam):
+    k = np.asarray(k, dtype=float)
+    return np.exp(k * np.log(lam) - lam - gammaln(k+1)) #Uses the gammafunction to let users input non integer values for the factorial input. 
 
 def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
     """Calculates the PDF of a log-normal distribution."""
@@ -57,10 +59,18 @@ def check_function_exists(func_name: str) -> bool:
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
 
-def MonteCarlo(func_name: str, params: list[tuple], N: int = 10000):
+def MonteCarlo(func_name: str, params: list[tuple], N: int = 10000, seed=None):
     if not check_function_exists(func_name):
         raise ValueError(f"{func_name} is not defined in this file")
     f = globals()[func_name]
-    samples = [np.random.normal(mu, sigma, N) for mu, sigma in params]
+    
+    rng = np.random.default_rng(seed)
+    samples = []
+    for p in params:
+        if np.isscalar(p):
+            samples.append(np.full(N, p, dtype=float))
+        else:
+            mu, sigma = p
+            samples.append(rng.normal(mu, sigma, N))
     results = f(*samples)
     return results.mean(), results.std()
