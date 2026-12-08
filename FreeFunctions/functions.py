@@ -37,7 +37,7 @@ def Montecarloprojectile(v, sigma_v, theta, sigma_theta, seed=67, n_samples=1000
     plt.hist(v_samples)
     plt.hist(theta_samples)
     plt.title("Monte Carlo of projectile at speed v and angle theta")
-    plt.legend()
+    plt.legend(v_samples, theta_samples)
     R_mean = np.mean(R_samples)
     R_std = np.std(R_samples)
     plt.show()
