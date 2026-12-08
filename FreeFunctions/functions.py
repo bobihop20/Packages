@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import inspect
-from scipy.special import factorial
+import math
 def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
@@ -11,7 +11,7 @@ def pdf_normal(x: float,sigma: float,mu: float):
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
     return pdf
 def poisson(k: int, lam: float) -> float:
-    return (lam ** k) * np.exp(-lam) / factorial(k)
+    return (lam ** k) * math.exp(-lam) / math.factorial(k)
 
 def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
     """Calculates the PDF of a log-normal distribution."""
