@@ -19,6 +19,12 @@ def poisson(k, lam):
 def linear(x,a,b):
     f=a*x+b
     return f
+def constant(k):
+    return k
+def emperical(samples, x):
+    samples = np.sort(np.asarray(samples, dtype=float).ravel())
+    x = np.asarray(x, dtype=float)
+    return np.searchsorted(samples, x, side="right") / samples.size
 def projectile(v_i,theta_i,g=g):
     f=v_i**2/g * np.sin(2 * theta_i)
     return f
@@ -40,17 +46,27 @@ def check_function_exists(func_name: str) -> bool:
     obj = globals().get(func_name)
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
+def MonteCarlo(func, inputs: list[tuple], N: int = 10000, seed=None):
+    # func can be a function or the name of one defined in this file
+    if isinstance(func, str):
+        if not check_function_exists(func):
+            raise ValueError(f"{func} is not defined in this file")
+        func = globals()[func]
 
-def MonteCarlo(func: list[tuple], errorprop: Callable, N: int = 10000, seed=None):
-    sampled_values=[] #list of arrays of all parameters connected to a function
-    for n in func:
-        name=n[0] #Name of the function used normal, poisson e.g.
-        params=n[1:]
-        if not check_function_exists(name):
-            raise ValueError(f"{name} is not defined in this file")
-        f = globals()[name]
-        results = np.vectorize(f)(*params)
-        sampled_values.append(results)
+    rng = np.random.default_rng(seed)
 
-    combined = errorprop(*sampled_values)
-    return combined.mean(), combined.std()
+    values = []  # one array of N samples per input
+    for kind, *args in inputs:
+        if kind == 'constant':
+            values.append(np.full(N, args[0]))
+        elif kind == 'normal':
+            values.append(rng.normal(args[0], args[1], N))
+        elif kind == 'poisson':
+            values.append(rng.poisson(lam=args[0], size=N))
+        elif kind == 'empirical':
+            values.append(rng.choice(args[0], N))
+        else:
+            raise ValueError(f"Unknown input type: {kind}")
+
+    samples = func(*values)
+    return samples.mean(), samples.std()
