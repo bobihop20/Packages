@@ -51,7 +51,7 @@ def MonteCarlo(func, inputs: list[tuple], N: int = 10000, seed=None):
     if isinstance(func, str):
         if not check_function_exists(func):
             raise ValueError(f"{func} is not defined in this file")
-        func = globals()[func]
+        func = globals()["func"]
 
     rng = np.random.default_rng(seed)
 
