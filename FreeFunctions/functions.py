@@ -46,27 +46,34 @@ def check_function_exists(func_name: str) -> bool:
     obj = globals().get(func_name)
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
-def MonteCarlo(func, inputs: list[tuple], N: int = 10000, seed=None):
-    # func can be a function or the name of one defined in this file
-    if isinstance(func, str):
-        if not check_function_exists(func):
-            raise ValueError(f"{func} is not defined in this file")
-        func = globals()["func"]
+def sample_normal(rng, n, mu, sigma):
+    return rng.normal(mu, sigma, n)
+
+def sample_poisson(rng, n, lam):
+    return rng.poisson(lam, n)
+
+def sample_lognormal(rng, n, mu, sigma):
+    return rng.lognormal(mu, sigma, n)
+
+def sample_constant(n, k):
+    return np.full(n, k, dtype=float)
+
+def sample_emperical(rng, n, samples):
+    return rng.choice(np.asarray(samples, dtype=float).ravel(), n)
+
+sample_empirical = sample_emperical  # alias so both spellings work
+
+
+def MonteCarlo(inputs: list[tuple], errorprop: Callable, N: int = 10000, seed=None):
 
     rng = np.random.default_rng(seed)
+    sampled_values = []
+    for name, *params in inputs:
+        sampler_name = f"sample_{name}"
+        if not check_function_exists(sampler_name):
+            raise ValueError(f"No sampler '{sampler_name}' is defined in this file")
+        sampler = globals()[sampler_name]
+        sampled_values.append(sampler(rng, N, *params))
 
-    values = []  # one array of N samples per input
-    for kind, *args in inputs:
-        if kind == 'constant':
-            values.append(np.full(N, args[0]))
-        elif kind == 'normal':
-            values.append(rng.normal(args[0], args[1], N))
-        elif kind == 'poisson':
-            values.append(rng.poisson(lam=args[0], size=N))
-        elif kind == 'empirical':
-            values.append(rng.choice(args[0], N))
-        else:
-            raise ValueError(f"Unknown input type: {kind}")
-
-    samples = func(*values)
-    return samples.mean(), samples.std()
+    combined = np.asarray(errorprop(*sampled_values))
+    return combined.mean(), combined.std()
