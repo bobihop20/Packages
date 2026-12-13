@@ -8,7 +8,8 @@ g=9.82
 def expdecay (t, N_0, k):
     N_t=N_0*np.exp(-k*t)
     return N_t
-
+def sample_uniform(rng, n, low, high):
+    return rng.uniform(low, high, n)
 def normal(x: float,sigma: float,mu: float):
     """Calculates the PDF of a normal distribution"""
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
