@@ -12,7 +12,7 @@ description = "Package for my mandatory project for my education as well as for 
 requires-python = ">=3.10"
 
 authors = [
-	{name = "Holger Virgil Hansen Ekstrand", email = "hippiekadu@gmail.com" }
+	{name = "Bobihop20"}
 dependencies = [
     "numpy",
     "scipy",
