@@ -56,7 +56,7 @@ def sample_poisson(rng, n, lam):
 def sample_lognormal(rng, n, mu, sigma):
     return rng.lognormal(mu, sigma, n)
 
-def sample_constant(n, k):
+def sample_constant(rng, n, k):
     return np.full(n, k, dtype=float)
 
 def sample_emperical(rng, n, samples):
