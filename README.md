@@ -35,12 +35,11 @@ Bobihop20
 Simple, understandable installation instructions!
 
 ```bash
-pip install my-package
+python -m pip install --upgrade git+https://github.com/bobihop20/Packages.git
 ```
 
-And be sure to specify any other minimum requirements like Python versions or operating systems.
+The package needs python 3.13 and uses numpy and matplotlib.pyplot. This is also stated in the pyproject.toml file. 
 
-*You may be inclined to add development instructions here, don't.*
 
 
 ## 💭 Feedback and Contributing
