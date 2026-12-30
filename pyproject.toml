@@ -8,3 +8,16 @@ version = "0.1.0"
 
 [tool.setuptools]
 packages = ["FreeFunctions"]
+description = "Package for my mandatory project for my education as well as for my own functions in a kind of collaboratory package"
+requires-python = ">=3.10"
+
+authors = [
+	{name = "Holger Virgil Hansen Ekstrand", email = "hippiekadu@gmail.com" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+]
+
+[tool.setuptools]
+packages = ["FreeFunctions"]]
