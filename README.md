@@ -39,11 +39,3 @@ python -m pip install --upgrade git+https://github.com/bobihop20/Packages.git
 ```
 
 The package needs python 3.13 and uses numpy and matplotlib.pyplot. This is also stated in the pyproject.toml file. 
-
-
-
-## 💭 Feedback and Contributing
-
-Add a link to the Discussions tab in your repo and invite users to open issues for bugs/feature requests.
-
-This is also a great place to invite others to contribute in any ways that make sense for your project. Point people to your DEVELOPMENT and/or CONTRIBUTING guides if you have them.
