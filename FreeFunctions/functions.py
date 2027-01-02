@@ -4,28 +4,28 @@ import inspect
 from scipy.special import gammaln
 from collections.abc import Callable
 g=9.82
-def expdecay (t, N_0, k):
+def expdecay (t: float, N_0: float, k: float) -> float:
     N_t=N_0*np.exp(-k*t)
     return N_t
-def sample_uniform(rng, n, low, high):
+def sample_uniform(rng: np.random.Generator, n: int, low: float, high: float) -> np.ndarray:
     return rng.uniform(low, high, n)
-def normal(x: float,sigma: float,mu: float):
+def normal(x: float,sigma: float,mu: float) -> float:
     """Calculates the PDF of a normal distribution"""
     pdf= 1/(sigma*np.sqrt(2*np.pi))*np.exp(-((x-mu)**2/(2*sigma**2)))
     return pdf
-def poisson(k, lam):
+def poisson(k: float, lam: float) -> float:
     k = np.asarray(k, dtype=float)
     return np.exp(k * np.log(lam) - lam - gammaln(k+1)) #Uses the gammafunction to let users input non integer values for the factorial input. 
-def linear(x,a,b):
+def linear(x: float, a: float, b: float) -> float:
     f=a*x+b
     return f
-def constant(k):
+def constant(k: float) -> float:
     return k
-def emperical(samples, x):
+def emperical(samples: list[float], x: float) -> float:
     samples = np.sort(np.asarray(samples, dtype=float).ravel())
     x = np.asarray(x, dtype=float)
     return np.searchsorted(samples, x, side="right") / samples.size
-def projectile(v_i,theta_i,g=g):
+def projectile(v_i: float, theta_i: float, g: float = g) -> float:
     f=v_i**2/g * np.sin(2 * theta_i)
     return f
 def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
@@ -39,32 +39,36 @@ def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
     exponent = -((np.log(x) - mu) ** 2) / (2 * (sigma**2))
     return coefficient * np.exp(exponent)
 
-def lintolog(func):
+def lintolog(func: Callable) -> Callable:
     return np.log(func)
 
 def check_function_exists(func_name: str) -> bool:
     obj = globals().get(func_name)
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
-def sample_normal(rng, n, mu, sigma):
+def sample_normal(rng: np.random.Generator, n: int, mu: float, sigma: float) -> np.ndarray:
     return rng.normal(mu, sigma, n)
 
-def sample_poisson(rng, n, lam):
+def sample_poisson(rng: np.random.Generator, n: int, lam: float) -> np.ndarray:
     return rng.poisson(lam, n)
 
-def sample_lognormal(rng, n, mu, sigma):
+def sample_lognormal(rng: np.random.Generator, n: int, mu: float, sigma: float) -> np.ndarray:
     return rng.lognormal(mu, sigma, n)
 
-def sample_constant(rng, n, k):
+def sample_constant(rng: np.random.Generator, n: int, k: float) -> np.ndarray:
     return np.full(n, k, dtype=float)
 
-def sample_emperical(rng, n, samples):
+def sample_emperical(rng: np.random.Generator, n: int, samples: list[float]) -> np.ndarray:
     return rng.choice(np.asarray(samples, dtype=float).ravel(), n)
 
 sample_empirical = sample_emperical  # alias so both spellings work
 
 
-def MonteCarlo(inputs: list[tuple], errorprop: Callable, N: int = 10000, seed=None) -> tuple[float, float]:
+def MonteCarlo(inputs: list[tuple], 
+               errorprop: Callable, 
+               N: int = 10000, 
+               seed: int | None = None
+               ) -> tuple[float, float]:
     """
     Propagate uncertainties through a function using Monte Carlo sampling.
 
