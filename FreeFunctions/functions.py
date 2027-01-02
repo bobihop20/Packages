@@ -64,7 +64,7 @@ def sample_emperical(rng, n, samples):
 sample_empirical = sample_emperical  # alias so both spellings work
 
 
-def MonteCarlo(inputs: list[tuple], errorprop: Callable, N: int = 10000, seed=None):
+def MonteCarlo(inputs: list[tuple], errorprop: Callable, N: int = 10000, seed=None) -> tuple[float, float]:
     """
     Propagate uncertainties through a function using Monte Carlo sampling.
 
