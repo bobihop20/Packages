@@ -43,23 +43,32 @@ def check_function_exists(func_name: str) -> bool:
     obj = globals().get(func_name)
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
-# In an upcoming update, i will move the samples into a Class so that the functions are easier to find and use.
-def sample_normal(rng: np.random.Generator, n: int, mu: float, sigma: float) -> np.ndarray:
-    return rng.normal(mu, sigma, n)
+class Sampler:
+    """Draws n random samples from different distributions."""
 
-def sample_poisson(rng: np.random.Generator, n: int, lam: float) -> np.ndarray:
-    return rng.poisson(lam, n)
+    def __init__(self, n: int = 10000, seed: int | None = None):
+        self.n = n
+        self.rng = np.random.default_rng(seed)
 
-def sample_lognormal(rng: np.random.Generator, n: int, mu: float, sigma: float) -> np.ndarray:
-    return rng.lognormal(mu, sigma, n)
+    def sample_uniform(self, low: float, high: float) -> np.ndarray:
+        return self.rng.uniform(low, high, self.n)
 
-def sample_constant(rng: np.random.Generator, n: int, k: float) -> np.ndarray:
-    return np.full(n, k, dtype=float)
+    def sample_normal(self, mu: float, sigma: float) -> np.ndarray:
+        return self.rng.normal(mu, sigma, self.n)
 
-def sample_emperical(rng: np.random.Generator, n: int, samples: list[float]) -> np.ndarray:
-    return rng.choice(np.asarray(samples, dtype=float).ravel(), n)
+    def sample_poisson(self, lam: float) -> np.ndarray:
+        return self.rng.poisson(lam, self.n)
 
-sample_empirical = sample_emperical  # alias so both spellings work
+    def sample_lognormal(self, mu: float, sigma: float) -> np.ndarray:
+        return self.rng.lognormal(mu, sigma, self.n)
+
+    def sample_constant(self, k: float) -> np.ndarray:
+        return np.full(self.n, k, dtype=float)
+
+    def sample_empirical(self, samples: list[float] | np.ndarray) -> np.ndarray:
+        return self.rng.choice(np.asarray(samples, dtype=float).ravel(), self.n)
+
+    sample_emperical = sample_empirical 
 
 
 def MonteCarlo(inputs: list[tuple], 
@@ -121,13 +130,13 @@ def MonteCarlo(inputs: list[tuple],
     >>> mean, std = MonteCarlo(inputs, projectile, N=100000, seed=1)
     """
     rng = np.random.default_rng(seed)
+    sampler = Sampler(N, seed)
     sampled_values = []
     for name, *params in inputs:
-        sampler_name = f"sample_{name}"
-        if not check_function_exists(sampler_name):
-            raise ValueError(f"No sampler '{sampler_name}' is defined in this file")
-        sampler = globals()[sampler_name]
-        sampled_values.append(sampler(rng, N, *params))
+        method = getattr(sampler, f"sample_{name}", None)
+        if method is None:
+            raise ValueError(f"No sampler 'sample_{name}' in Sampler")
+        sampled_values.append(method(*params))
 
     combined = np.asarray(errorprop(*sampled_values))
     return combined.mean(), combined.std()
