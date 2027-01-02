@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import inspect
-import math
 from scipy.special import gammaln
 from collections.abc import Callable
 g=9.82
@@ -66,7 +65,59 @@ sample_empirical = sample_emperical  # alias so both spellings work
 
 
 def MonteCarlo(inputs: list[tuple], errorprop: Callable, N: int = 10000, seed=None):
+    """
+    Propagate uncertainties through a function using Monte Carlo sampling.
 
+    Draws N random samples for each input variable, evaluates `errorprop` on
+    the samples, and returns the mean and standard deviation of the results.
+    The inputs are sampled independently, so correlations between them are
+    not taken into account.
+
+    Parameters:
+    
+    inputs : list of tuple
+        One tuple per argument of `errorprop`, in the same order as the
+        function's arguments. Each tuple has the form (name, *params), where
+        `name` selects the sampler `sample_<name>`:
+
+        - ("uniform", low, high)     : uniform on [low, high)
+        - ("normal", mu, sigma)      : normal distribution
+        - ("poisson", lam)           : Poisson with expected value lam
+        - ("lognormal", mu, sigma)   : log-normal, where mu and sigma belong to the underlying normal distribution
+        - ("constant", k)            : fixed value without uncertainty
+        - ("empirical", samples)     : resampling with replacement from data
+                                       ("emperical" also works)
+
+    errorprop : callable
+        Function to propagate the uncertainties through. It is called once
+        with arrays of length N as positional arguments, so it must be
+        vectorized (e.g. use np.sin rather than math.sin).
+    N : int, optional
+        Number of samples per input. Default is 10000.
+    seed : int, optional
+        Seed for the random number generator. Set it to get reproducible
+        results. Default is None.
+
+    Returns:
+    
+    mean : float
+        Mean of the values returned by `errorprop`.
+    std : float
+        Standard deviation of those values (ddof=0), used as the propagated
+        uncertainty.
+
+    Raises:
+    
+    ValueError
+        If no sampler named `sample_<name>` is defined in this file.
+
+    Examples:
+    
+    Range of a projectile with uncertain speed (m/s) and angle (rad):
+
+    >>> inputs = [("normal", 20.0, 0.5), ("normal", np.pi / 4, 0.02)]
+    >>> mean, std = MonteCarlo(inputs, projectile, N=100000, seed=1)
+    """
     rng = np.random.default_rng(seed)
     sampled_values = []
     for name, *params in inputs:
