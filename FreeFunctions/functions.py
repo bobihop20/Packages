@@ -39,13 +39,11 @@ def lognormal_pdf(x: float, mu: float, sigma: float) -> float:
     exponent = -((np.log(x) - mu) ** 2) / (2 * (sigma**2))
     return coefficient * np.exp(exponent)
 
-def lintolog(func: Callable) -> Callable:
-    return np.log(func)
-
 def check_function_exists(func_name: str) -> bool:
     obj = globals().get(func_name)
     return inspect.isfunction(obj) and obj.__module__ == __name__
 
+# In an upcoming update, i will move the samples into a Class so that the functions are easier to find and use.
 def sample_normal(rng: np.random.Generator, n: int, mu: float, sigma: float) -> np.ndarray:
     return rng.normal(mu, sigma, n)
 
